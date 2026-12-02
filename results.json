@@ -1,7 +1,7 @@
 {
   "team_id": "20236103",
   "version": 3,
-  "self_reported_holdout_recall": null,
+  "self_reported_holdout_recall": 0.6237,
   "join": {
     "unmatched_before": 0.078317,
     "unmatched_zones": [
@@ -43,68 +43,109 @@
   },
   "validation": {
     "logistic": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.8224,
+      "recall_at_15": 0.3743,
+      "brier": 0.1369,
+      "cost": 0.418
     },
     "hgb": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.9321,
+      "recall_at_15": 0.5826,
+      "brier": 0.0761,
+      "cost": 0.2596
     },
     "knn_fixed": {
-      "k": null,
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "k": 31,
+      "auc": 0.913,
+      "recall_at_15": 0.5573,
+      "brier": 0.0888,
+      "cost": 0.3066
     },
     "local_k": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
+      "auc": 0.8967,
+      "recall_at_15": 0.5588,
+      "brier": 0.093,
+      "cost": 0.3338
     },
     "nn": {
-      "auc": null,
-      "recall_at_15": null,
-      "hidden_layers": [],
-      "early_stopping": null
+      "auc": 0.9142,
+      "recall_at_15": 0.5513,
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "early_stopping": true
     }
   },
-  "knn_scaling": "scaled or unscaled",
+  "knn_scaling": "scaled",
   "investigation": {
     "recall_before_fix": null,
     "recall_after_fix": null
   },
   "local_k": {
     "k_selected_on": "train_only",
-    "n_resamples": null,
-    "delta_cost_mean": null,
-    "delta_cost_std": null,
-    "claim": "improves / no difference / worse",
-    "mean_k_by_zone_type": {},
-    "failure_case_trip_ids": [],
-    "failure_reasons": []
+    "n_resamples": 5,
+    "delta_cost_mean": 0.0185,
+    "delta_cost_std": 0.0183,
+    "claim": "no difference",
+    "mean_k_by_zone_type": {
+      "airport": 6.443,
+      "downtown": 4.15,
+      "midtown": 6.42,
+      "new_city": 5.573,
+      "suburb": 6.718
+    },
+    "failure_case_trip_ids": [
+      124678,
+      127366,
+      124677
+    ],
+    "failure_reasons": [
+      "False positive (p=1.00, actual=0): long airport trip (29.47 km, 5.84 EGP/km) matched three k_i=3 neighbours that all failed, so aggressive local smoothing predicted failure despite the trip completing.",
+      "False negative (p=0.00, actual=1): rainy midtown trip with missing driver rating matched three k_i=3 completed neighbours, missing the compound risk of rain and an unrated driver.",
+      "False negative (p=0.00, actual=1): long suburb trip (28.16 km, 7.22 EGP/km) matched three k_i=3 completed neighbours, underestimating long-distance suburb failure risk."
+    ]
   },
   "segment_interpretations": {
     "0": "one sentence of at least 8 words with the numbers that justify it"
   },
   "review_disagreements": [
     {
-      "review_id": null,
-      "nb_pred": "",
-      "svm_pred": "",
-      "why": ""
+      "review_id": "56a453a55f",
+      "nb_pred": "Very good",
+      "svm_pred": "Bad",
+      "why": "MultinomialNB is swayed by the high prior of Very good and positive words like 'great', 'good', and 'nice', whereas LinearSVC assigns strong negative weights to 'gross', 'disappointment', 'lame', and 'stale'."
+    },
+    {
+      "review_id": "7075cc498a",
+      "nb_pred": "Very good",
+      "svm_pred": "Very bad",
+      "why": "MultinomialNB aggregates isolated positive terms ('beautiful', 'excellent', 'good') about decor and service, while LinearSVC captures negated and negative bigrams ('not fresh', 'not much', 'bland', 'stale') about the food."
+    },
+    {
+      "review_id": "a06ebacd0c",
+      "nb_pred": "Very good",
+      "svm_pred": "Bad",
+      "why": "MultinomialNB treats 'like', 'good', 'great', and 'decent' independently without negation scope, whereas LinearSVC learns strong negative weights on bigrams like 'not like', 'not good', 'filthy', and 'gross'."
+    },
+    {
+      "review_id": "45efc5a244",
+      "nb_pred": "Very good",
+      "svm_pred": "Good",
+      "why": "MultinomialNB leans toward the dominant Very good class prior from mild positive words, while LinearSVC's discriminative margin balances 'not perfect' and 'so so' against casual praise to predict Good."
+    },
+    {
+      "review_id": "e2c62e6df6",
+      "nb_pred": "Very good",
+      "svm_pred": "Bad",
+      "why": "MultinomialNB is pulled to Very good by strong praise ('good', 'outstanding') for the appetizer, whereas LinearSVC weighs hedging and contrastive bigrams like 'average at best' and 'aside from' to predict Bad."
     }
   ],
   "nn_scaling": {
-    "auc_scaled": null,
-    "auc_unscaled": null
+    "auc_scaled": 0.9142,
+    "auc_unscaled": 0.9075
   },
-  "nn_decision": "deploy or do_not_deploy",
+  "nn_decision": "do_not_deploy",
   "segmentation": {
     "method": "kmeans",
     "k": 4,
