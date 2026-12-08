@@ -107,7 +107,11 @@
     ]
   },
   "segment_interpretations": {
-    "0": "one sentence of at least 8 words with the numbers that justify it"
+    "0": "Occasional Daytime Cash Riders (1145 customers, 21.4%) average 2.25 trips, 94.2 EGP fare, 5.4% night rides, 86.5% cash payments, and a 21.9% failure rate.",
+    "1": "Frequent Daytime Commuters (1872 customers, 35.0%) average 8.98 trips, 94.5 EGP fare, 7.6% night rides, 58.9% cash payments, and a 24.2% failure rate.",
+    "2": "Late-Night Short-Hop Riders (893 customers, 16.7%) average 3.50 trips, 82.3 EGP fare, 87.6% night rides, 53.7% cash payments, and a 28.1% failure rate.",
+    "3": "Digital-First Occasional Riders (922 customers, 17.2%) average 2.68 trips, 98.9 EGP fare, 9.7% night rides, 8.1% cash payments, and a 19.2% failure rate.",
+    "4": "Premium Long-Haul Digital Riders (519 customers, 9.7%) average 4.92 trips, 190.3 EGP fare, 17.1% night rides, 22.5% cash payments, and a 14.7% failure rate."
   },
   "review_disagreements": [
     {
@@ -148,7 +152,7 @@
   "nn_decision": "do_not_deploy",
   "segmentation": {
     "method": "kmeans",
-    "k": 4,
+    "k": 5,
     "features": [
       "log_trips",
       "mean_fare",
@@ -156,61 +160,97 @@
       "cash_share"
     ],
     "scaled": true,
-    "silhouette": 0.0,
-    "stability_ari": 0.0,
-    "stability_method": "mean ARI between 5 random seeds"
+    "silhouette": 0.3178,
+    "stability_ari": 0.9982,
+    "stability_method": "mean pairwise ARI across 5 random seeds (42, 0, 1, 2, 3)"
   },
   "decision": {
     "rules_version": "V4",
-    "policy_name": "",
+    "policy_name": "budget_lagrangian",
     "public_holdout": {
-      "n_requests": 0,
-      "capacity": 0,
-      "budget": 0,
-      "n_actions": 0,
-      "total_cost": 0,
+      "n_requests": 2879,
+      "capacity": 431,
+      "budget": 8637.0,
+      "n_actions": 431,
+      "total_cost": 8225.0,
       "est_benefit": {
-        "no_action": 0,
-        "top_risk_contact": 0,
-        "cost_aware": 0,
-        "proposed": 0
+        "no_action": 0.0,
+        "top_risk_contact": 3638.3,
+        "cost_aware": 8824.69,
+        "proposed": 9330.72
       }
     },
     "segments_analysis": {
-      "validation": "",
-      "policy_without_segments_sim": 0,
-      "policy_with_segments_sim": 0,
-      "difference": 0,
-      "difference_std": 0,
+      "validation": "trips-trained HGB on recent_labelled with trips-only customer history",
+      "policy_without_segments_sim": 8932.0,
+      "policy_with_segments_sim": 8897.5,
+      "difference": -34.5,
+      "difference_std": 61.74,
       "claim": "no_difference",
-      "explanation": "",
+      "explanation": "Blending trips-derived segment failure priors (0.15 weight) into validation probabilities on recent_labelled changed simulated benefit from 8932.00 EGP to 8897.50 EGP (difference -34.50 EGP vs 2*std=123.48 EGP), yielding no statistically significant difference because the HGB model and completed-trip loss formula already capture customer risk and value.",
       "segment_table": [
         {
+          "cluster": -1,
+          "n_requests": 101,
+          "mean_est_loss": 52.18,
+          "share_actioned": 0.0198
+        },
+        {
           "cluster": 0,
-          "n_requests": 0,
-          "mean_est_loss": 0,
-          "share_actioned": 0
+          "n_requests": 336,
+          "mean_est_loss": 74.58,
+          "share_actioned": 0.1399
+        },
+        {
+          "cluster": 1,
+          "n_requests": 1576,
+          "mean_est_loss": 136.69,
+          "share_actioned": 0.1701
+        },
+        {
+          "cluster": 2,
+          "n_requests": 341,
+          "mean_est_loss": 87.95,
+          "share_actioned": 0.1906
+        },
+        {
+          "cluster": 3,
+          "n_requests": 300,
+          "mean_est_loss": 78.9,
+          "share_actioned": 0.1033
+        },
+        {
+          "cluster": 4,
+          "n_requests": 225,
+          "mean_est_loss": 121.6,
+          "share_actioned": 0.08
         }
       ]
     },
     "calibration": {
-      "method": "",
-      "split": "",
-      "brier_before": 0,
-      "brier_after": 0
+      "method": "isotonic",
+      "split": "chronological first 50% of recent_labelled to fit, second 50% to evaluate",
+      "brier_before": 0.0847,
+      "brier_after": 0.0772
     },
     "uncertainty": {
       "metric": "recall_at_15",
-      "point": 0,
-      "ci_low": 0,
-      "ci_high": 0,
+      "point": 0.6513,
+      "ci_low": 0.6222,
+      "ci_high": 0.6772,
       "method": "bootstrap",
       "n_resamples": 200
     },
     "error_by_group": {
       "group": "pickup_zone_type",
-      "miss_rate": {},
-      "worst_group": ""
+      "miss_rate": {
+        "airport": 0.0392,
+        "downtown": 0.2258,
+        "midtown": 0.9245,
+        "new_city": 0.0558,
+        "suburb": 0.0738
+      },
+      "worst_group": "midtown"
     }
   }
 }
