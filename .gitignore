@@ -9,3 +9,9 @@ __pycache__/
 team_data/
 foundations_v03/
 common/
+
+# Individual submission files (Part 0 & Part 4 must never be shared in team repo)
+foundation.ipynb
+foundation_answers.json
+memo.yaml
+I_20236103/

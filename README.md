@@ -4,12 +4,12 @@
 - **Private GitHub Repository:** https://github.com/ahmmadg/ML-Project
 
 ## Team Work Split
-- **Member A (Data + Pipeline):**
+- **Member A — Moneer (`20236103`, Leader — Data + Pipeline):**
   - Task 1 (Data audit: join loss, unit shift `2026-08-27`, leakage removal, confounding `zone_type`) — done (`preprocess.py`, `results.json`, `team_analysis.ipynb`)
   - Task 2 (Missingness / MNAR analysis & chronological `time_split`) — done (`preprocess.py`, `results.json`, `team_analysis.ipynb`)
-  - Task 6 (Recent-period investigation) — pending
-  - Task 8 (`predict.py` standalone predictor) — pending
-- **Member B (Modeling):**
+  - Task 6 (Recent-period investigation: `recall_before_fix=0.1595` → `recall_after_fix=0.6513`) — done (`results.json`, `team_analysis.ipynb`)
+  - Task 8 (`predict.py` standalone predictor + `lookups/`) — done (`predict.py`, `lookups/`)
+- **Member B — Ahmed (`20236003` — Modeling):**
   - Task 3 (Model comparison: Logistic Regression, `HistGradientBoostingClassifier`, fixed-`k` kNN scaled vs. unscaled, `Local-k`, `MLPClassifier` scaled vs. unscaled with early stopping) — done (`modeling.py`, `results.json`, `team_analysis.ipynb`)
   - Task 3b (Final `HistGradientBoostingClassifier` model `final_model.joblib`, `holdout_predictions.csv`, `self_reported_holdout_recall`) — done (`modeling.py`, `holdout_predictions.csv`, `results.json`, `team_analysis.ipynb`)
   - Task 5 (From-scratch `LocalKNNClassifier`, 5 forward-in-time resamples, `mean_k_by_zone_type`, 3 failure analyses) — done (`local_k.py`, `results.json`, `team_analysis.ipynb`)
