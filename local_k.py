@@ -236,7 +236,7 @@ def run_local_k_study(clean_trips: pd.DataFrame) -> dict:
     elif delta_mean > 2.0 * delta_std:
         claim = "worse"
     else:
-        claim = "no difference"
+        claim = "no_difference"
 
     # Extract detailed candidate failure cases on validation split for inspection
     val_diag = val_df[

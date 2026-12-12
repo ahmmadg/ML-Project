@@ -43,7 +43,7 @@ def main() -> None:
     p_fail = np.clip(model.predict_proba(features)[:, 1], 0.0, 1.0)
 
     out_df = pd.DataFrame({
-        "trip_id": raw_df["trip_id"].astype(int),
+        "trip_id": raw_df["trip_id"],
         "p_fail": np.round(p_fail, 6),
     })
     out_df.to_csv(args.output, index=False)

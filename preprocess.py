@@ -40,6 +40,32 @@ REQUEST_TIME_COLUMNS = [
     "service_level",
 ]
 
+NUMERIC_INPUT_COLS = [
+    "distance_km",
+    "surge_multiplier",
+    "est_fare",
+    "eta_estimate_min",
+]
+
+CATEGORICAL_INPUT_COLS = [
+    "pickup_zone",
+    "dropoff_zone",
+    "weather",
+    "payment_method",
+    "service_level",
+]
+
+
+def _coerce_merge_key(series: pd.Series) -> pd.Series:
+    """Normalize ID merge keys to nullable Int64 so int/float/string batches merge safely."""
+    return pd.to_numeric(series, errors="coerce").astype("Int64")
+
+
+def _parse_naive_utc(series: pd.Series) -> pd.Series:
+    """Parse timestamps (naive or tz-aware) to tz-naive pandas datetimes."""
+    ts = pd.to_datetime(series, errors="coerce", utc=True)
+    return ts.dt.tz_localize(None)
+
 
 def clean_requests(
     df: pd.DataFrame,
@@ -55,13 +81,23 @@ def clean_requests(
         if cols_to_drop:
             out = out.drop(columns=cols_to_drop)
 
+    # Ensure numeric request columns are float before arithmetic/imputation
+    for col in NUMERIC_INPUT_COLS:
+        if col in out.columns:
+            out[col] = pd.to_numeric(out[col], errors="coerce").astype(float)
+
+    # Ensure categorical request columns stay object (not float64 on all-null batches)
+    for col in CATEGORICAL_INPUT_COLS:
+        if col in out.columns:
+            out[col] = out[col].astype(object).where(out[col].notna(), np.nan)
+
     if fix_zones:
         if "pickup_zone" in out.columns:
             out["pickup_zone"] = out["pickup_zone"].replace(LEGACY_ZONE_MAP)
         if "dropoff_zone" in out.columns:
             out["dropoff_zone"] = out["dropoff_zone"].replace(LEGACY_ZONE_MAP)
 
-    ts = pd.to_datetime(out["request_ts"], errors="coerce")
+    ts = _parse_naive_utc(out["request_ts"])
     if fix_unit_shift and "distance_km" in out.columns:
         shift_mask = ts >= pd.Timestamp(UNIT_SHIFT_DATE)
         out.loc[shift_mask, "distance_km"] = (
@@ -70,7 +106,7 @@ def clean_requests(
 
     # Informative missingness flag for weather (Task 2)
     out["weather_is_missing"] = out["weather"].isna().astype(int)
-    out["weather"] = out["weather"].fillna("MISSING")
+    out["weather"] = out["weather"].fillna("MISSING").astype(object)
 
     # Request-time calendar features
     out["request_hour"] = ts.dt.hour.fillna(12).astype(int)
@@ -123,31 +159,37 @@ def build_features(
         )
         out = out.merge(pz, on="pickup_zone", how="left")
         out = out.merge(dz, on="dropoff_zone", how="left")
-        out["pickup_zone_type"] = out["pickup_zone_type"].fillna("UNKNOWN")
-        out["dropoff_zone_type"] = out["dropoff_zone_type"].fillna("UNKNOWN")
+        out["pickup_zone_type"] = out["pickup_zone_type"].fillna("UNKNOWN").astype(object)
+        out["dropoff_zone_type"] = out["dropoff_zone_type"].fillna("UNKNOWN").astype(object)
         out["pickup_has_metro"] = out["pickup_has_metro"].fillna(0).astype(int)
         out["dropoff_has_metro"] = out["dropoff_has_metro"].fillna(0).astype(int)
 
     if customers_df is not None:
+        out["customer_id"] = _coerce_merge_key(out["customer_id"])
         cust = customers_df[
             ["customer_id", "channel", "loyalty_tier", "home_zone"]
-        ].rename(columns={"home_zone": "customer_home_zone"})
+        ].rename(columns={"home_zone": "customer_home_zone"}).copy()
+        cust["customer_id"] = _coerce_merge_key(cust["customer_id"])
         out = out.merge(cust, on="customer_id", how="left")
-        out["channel"] = out["channel"].fillna("UNKNOWN")
-        out["loyalty_tier"] = out["loyalty_tier"].fillna("UNKNOWN")
-        out["customer_home_zone"] = out["customer_home_zone"].fillna("UNKNOWN")
+        out["channel"] = out["channel"].fillna("UNKNOWN").astype(object)
+        out["loyalty_tier"] = out["loyalty_tier"].fillna("UNKNOWN").astype(object)
+        out["customer_home_zone"] = out["customer_home_zone"].fillna("UNKNOWN").astype(object)
         out["is_customer_home_pickup"] = (
             out["pickup_zone"].astype(str) == out["customer_home_zone"].astype(str)
         ).astype(int)
 
     if drivers_df is not None:
+        out["driver_id"] = _coerce_merge_key(out["driver_id"])
         drv = drivers_df[
             ["driver_id", "vehicle_type", "experience_months", "rating_avg", "home_zone"]
-        ].rename(columns={"home_zone": "driver_home_zone"})
+        ].rename(columns={"home_zone": "driver_home_zone"}).copy()
+        drv["driver_id"] = _coerce_merge_key(drv["driver_id"])
         out = out.merge(drv, on="driver_id", how="left")
+        out["experience_months"] = pd.to_numeric(out["experience_months"], errors="coerce").astype(float)
+        out["rating_avg"] = pd.to_numeric(out["rating_avg"], errors="coerce").astype(float)
         out["rating_avg_is_missing"] = out["rating_avg"].isna().astype(int)
-        out["vehicle_type"] = out["vehicle_type"].fillna("UNKNOWN")
-        out["driver_home_zone"] = out["driver_home_zone"].fillna("UNKNOWN")
+        out["vehicle_type"] = out["vehicle_type"].fillna("UNKNOWN").astype(object)
+        out["driver_home_zone"] = out["driver_home_zone"].fillna("UNKNOWN").astype(object)
         out["is_driver_home_pickup"] = (
             out["pickup_zone"].astype(str) == out["driver_home_zone"].astype(str)
         ).astype(int)

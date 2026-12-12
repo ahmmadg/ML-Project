@@ -87,7 +87,7 @@
     "n_resamples": 5,
     "delta_cost_mean": 0.0185,
     "delta_cost_std": 0.0183,
-    "claim": "no difference",
+    "claim": "no_difference",
     "mean_k_by_zone_type": {
       "airport": 6.443,
       "downtown": 4.15,
